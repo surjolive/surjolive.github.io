@@ -25,6 +25,9 @@ jobs:
       - run: npm ci
       - run: npm run validate:content
       - run: npm run build
+        env:
+          VITE_SUPABASE_URL: ${{ vars.VITE_SUPABASE_URL }}
+          VITE_SUPABASE_ANON_KEY: ${{ vars.VITE_SUPABASE_ANON_KEY }}
       - name: Exclude custom domain from the account Pages site
         if: github.repository == 'surjolive/surjolive.github.io'
         run: rm -f dist/CNAME

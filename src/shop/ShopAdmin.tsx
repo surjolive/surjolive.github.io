@@ -4,6 +4,7 @@ import {
   Check,
   Download,
   ExternalLink,
+  LogOut,
   Plus,
   Save,
   Settings2,
@@ -36,7 +37,9 @@ type AdminProps = {
   banners: StoreBanner[];
   settings: StoreSettings;
   repository: string;
+  adminEmail: string;
   onClose: () => void;
+  onSignOut: () => void;
   onProducts: (value: Product[]) => void;
   onCategories: (value: Category[]) => void;
   onBrands: (value: Brand[]) => void;
@@ -99,7 +102,9 @@ export default function ShopAdmin({
   banners,
   settings,
   repository,
+  adminEmail,
   onClose,
+  onSignOut,
   onProducts,
   onCategories,
   onBrands,
@@ -508,14 +513,25 @@ export default function ShopAdmin({
           <div>
             <span className="eyebrow">Korean Beauty City / draft tools</span>
             <h2 id="admin-title">Store dashboard</h2>
+            <span className="shop-admin__account">Signed in as {adminEmail}</span>
           </div>
-          <button
-            className="header-icon"
-            onClick={onClose}
-            aria-label="Close store dashboard"
-          >
-            <X size={20} />
-          </button>
+          <div className="shop-admin__header-actions">
+            <button
+              className="header-icon"
+              onClick={onSignOut}
+              aria-label="Sign out of admin"
+              title="Sign out"
+            >
+              <LogOut size={18} />
+            </button>
+            <button
+              className="header-icon"
+              onClick={onClose}
+              aria-label="Close store dashboard"
+            >
+              <X size={20} />
+            </button>
+          </div>
         </header>
         <nav className="shop-admin__tabs">
           {(

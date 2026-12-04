@@ -9,6 +9,9 @@ on:
       - 'scripts/validate-products.js'
       - 'scripts/generate-sitemap.js'
       - 'scripts/generate-favicon.js'
+      - 'src/**'
+      - 'supabase/**'
+      - '.env.example'
       - 'package.json'
       - '.github/workflows/validate.yml'
   push:
@@ -19,6 +22,9 @@ on:
       - 'scripts/validate-products.js'
       - 'scripts/generate-sitemap.js'
       - 'scripts/generate-favicon.js'
+      - 'src/**'
+      - 'supabase/**'
+      - '.env.example'
       - 'package.json'
       - '.github/workflows/validate.yml'
 

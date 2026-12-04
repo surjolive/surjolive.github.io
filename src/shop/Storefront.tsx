@@ -26,6 +26,7 @@ import StoreHeader, { type ShopSuggestion } from "./StoreHeader";
 import ProductGrid from "./ProductGrid";
 import { formatPrice } from "./ProductCard";
 import ProductReviews from "./ProductReviews";
+import AdminLogin from "./AdminLogin";
 import { CartDrawer, CheckoutPage } from "./StorePanels";
 import ShopAdmin from "./ShopAdmin";
 import { cartTotals, productPrice, readCart, saveCart } from "./utils";
@@ -35,6 +36,7 @@ import {
   trackStoreEvent,
   writeLocal,
 } from "../utils/storage";
+import { supabase } from "../utils/supabase";
 import type {
   Brand,
   CartLine,
@@ -539,6 +541,7 @@ export default function Storefront() {
   const [quickProduct, setQuickProduct] = useState<Product | null>(null);
   const [showCart, setShowCart] = useState(false);
   const [showAdmin, setShowAdmin] = useState(false);
+  const [adminEmail, setAdminEmail] = useState("");
   const [detailQuantity, setDetailQuantity] = useState(1);
   const [detailVariation, setDetailVariation] = useState("");
   const [detailImageIndex, setDetailImageIndex] = useState(0);
@@ -641,6 +644,7 @@ export default function Storefront() {
         setQuickProduct(null);
         setShowCart(false);
         setShowAdmin(false);
+        setAdminEmail("");
       }
     };
     window.addEventListener("keydown", onKey);
@@ -2460,15 +2464,15 @@ export default function Storefront() {
       return (
         <NoticePage title="Store administration" onBack={() => navigate("/")}>
           <p>
-            The local draft dashboard is not an authenticated admin system.
-            Publishing requires an authorized GitHub commit or reviewed pull
-            request.
+            Sign in with an authorized store administrator account to open the
+            local draft dashboard. Publishing still requires an authorized
+            GitHub commit or reviewed pull request.
           </p>
           <button
             className="button button--primary"
             onClick={() => setShowAdmin(true)}
           >
-            Open draft dashboard
+            Admin sign in
             <Settings2Icon />
           </button>
         </NoticePage>
@@ -2551,7 +2555,7 @@ export default function Storefront() {
           onWish={toggleWishlist}
         />
       )}
-      {showAdmin && (
+      {showAdmin && (adminEmail ? (
         <ShopAdmin
           products={data.products}
           categories={data.categories}
@@ -2560,7 +2564,21 @@ export default function Storefront() {
           banners={data.banners}
           settings={settings}
           repository={settings.githubRepository}
-          onClose={() => setShowAdmin(false)}
+          adminEmail={adminEmail}
+          onClose={() => {
+            setShowAdmin(false);
+            setAdminEmail("");
+          }}
+          onSignOut={async () => {
+            if (supabase) {
+              const { error } = await supabase.auth.signOut();
+              if (error) {
+                setToast("Could not sign out. Please try again.");
+                return;
+              }
+            }
+            setAdminEmail("");
+          }}
           onProducts={updateProducts}
           onCategories={updateCategories}
           onBrands={updateBrands}
@@ -2568,7 +2586,12 @@ export default function Storefront() {
           onBanners={updateBanners}
           onSettings={updateSettings}
         />
-      )}
+      ) : (
+        <AdminLogin
+          onAuthenticated={setAdminEmail}
+          onClose={() => setShowAdmin(false)}
+        />
+      ))}
       {toast && (
         <div className="shop-toast">
           <Check size={16} />
