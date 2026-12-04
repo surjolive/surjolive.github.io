@@ -29,7 +29,12 @@ import ProductReviews from "./ProductReviews";
 import { CartDrawer, CheckoutPage } from "./StorePanels";
 import ShopAdmin from "./ShopAdmin";
 import { cartTotals, productPrice, readCart, saveCart } from "./utils";
-import { readLocal, writeLocal } from "../utils/storage";
+import {
+  readLocal,
+  resolveLocalImage,
+  trackStoreEvent,
+  writeLocal,
+} from "../utils/storage";
 import type {
   Brand,
   CartLine,
@@ -551,6 +556,7 @@ export default function Storefront() {
   const [newsletter, setNewsletter] = useState("");
   const [newsletterMessage, setNewsletterMessage] = useState("");
   const searchRef = useRef<HTMLInputElement>(null);
+  const trackedPath = useRef("");
 
   useEffect(() => {
     const load = async () => {
@@ -612,6 +618,13 @@ export default function Storefront() {
     window.addEventListener("popstate", onPopState);
     return () => window.removeEventListener("popstate", onPopState);
   }, []);
+
+  useEffect(() => {
+    if (!data.products.length || trackedPath.current === path) return;
+    trackedPath.current = path;
+    const product = data.products.find((item) => path === `/product/${item.slug}`);
+    trackStoreEvent(product ? "product_view" : "page_view", path, product?.id);
+  }, [data.products, path]);
 
   useEffect(() => {
     document.documentElement.dataset.theme = dark ? "dark" : "light";
@@ -703,7 +716,8 @@ export default function Storefront() {
     );
     if (canonical) canonical.href = canonicalUrl;
     const favicon = document.querySelector<HTMLLinkElement>('link[rel="icon"]');
-    if (favicon) favicon.href = settings.favicon;
+    if (favicon)
+      favicon.href = `${settings.favicon}${settings.favicon.includes("?") ? "&" : "?"}v=2`;
     const schema = document.querySelector<HTMLScriptElement>("#store-schema");
     if (schema)
       schema.textContent = JSON.stringify({
@@ -1003,6 +1017,7 @@ export default function Storefront() {
       window.setTimeout(() => setToast(""), 3500);
       return;
     }
+    trackStoreEvent("add_to_cart", window.location.pathname, product.id);
     const variation =
       selectedVariation ||
       (product.variations.length === 1 &&
@@ -1073,6 +1088,9 @@ export default function Storefront() {
   }
 
   function toggleWishlist(productId: string) {
+    if (!wishlist.includes(productId)) {
+      trackStoreEvent("wishlist_add", window.location.pathname, productId);
+    }
     setWishlist((current) => {
       const next = current.includes(productId)
         ? current.filter((id) => id !== productId)
@@ -1130,8 +1148,10 @@ export default function Storefront() {
     onWish: toggleWishlist,
     onAdd: addToCart,
   };
-  const runSearch = () =>
+  const runSearch = () => {
+    if (query.trim()) trackStoreEvent("search", "/search");
     navigate(`/search?q=${encodeURIComponent(query.trim())}`);
+  };
   const clearFilters = () => {
     setFilterCategory("");
     setFilterBrand("");
@@ -1727,7 +1747,7 @@ export default function Storefront() {
                   onClick={() => setDetailImageIndex(index)}
                   aria-label={`View product image ${index + 1}`}
                 >
-                  <img src={image.src} alt={image.alt} />
+                  <img src={resolveLocalImage(image.src)} alt={image.alt} />
                 </button>
               ))}
             </div>

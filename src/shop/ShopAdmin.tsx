@@ -1,4 +1,5 @@
 import { useState, type ChangeEvent, type FormEvent } from "react";
+import { strToU8, zipSync } from "fflate";
 import {
   Check,
   Download,
@@ -18,7 +19,13 @@ import type {
   StoreBanner,
   StoreSettings,
 } from "../types";
-import { downloadJson } from "../utils/storage";
+import {
+  downloadJson,
+  readLocal,
+  resolveLocalImage,
+  writeLocal,
+  type StoreAnalyticsEvent,
+} from "../utils/storage";
 import { formatPrice } from "./ProductCard";
 
 type AdminProps = {
@@ -116,6 +123,9 @@ export default function ShopAdmin({
   );
   const [editingId, setEditingId] = useState("");
   const [notice, setNotice] = useState("");
+  const [analytics, setAnalytics] = useState<StoreAnalyticsEvent[]>(() =>
+    readLocal<StoreAnalyticsEvent[]>("shop:analytics", []),
+  );
   const [categoryDraft, setCategoryDraft] = useState({
     id: "",
     name: "",
@@ -164,22 +174,95 @@ export default function ShopAdmin({
     });
   }
 
-  function handleImage(event: ChangeEvent<HTMLInputElement>) {
+  async function handleImage(event: ChangeEvent<HTMLInputElement>) {
     const files = Array.from(event.target.files ?? []);
     if (!files.length) return;
-    const currentPaths = draft.image
+    const currentPaths = (editingId || draft.image !== "/assets/products/serum.svg")
+      ? draft.image
       .split(",")
       .map((path) => path.trim())
-      .filter(Boolean);
-    const preparedPaths = files.map((file) => {
-      const filename = file.name.toLowerCase().replace(/[^a-z0-9.-]+/g, "-");
-      return `/assets/products/${filename}`;
-    });
-    const nextPaths = [...new Set([...currentPaths, ...preparedPaths])];
-    updateDraft("image", nextPaths.join(", "));
-    setNotice(
-      `Prepared ${preparedPaths.length} repository image path(s). Selected files remain on this device; add them to GitHub separately.`,
-    );
+      .filter(Boolean)
+      : [];
+    try {
+      const uploads = readLocal<Record<string, string>>("draft:product-images", {});
+      const prepared = await Promise.all(
+        files.map(async (file) => {
+          if (!file.type.startsWith("image/") || file.size > 15_000_000) {
+            throw new Error("Choose image files smaller than 15 MB each.");
+          }
+          const image = new Image();
+          const objectUrl = URL.createObjectURL(file);
+          try {
+            image.src = objectUrl;
+            await image.decode();
+            const scale = Math.min(1, 1400 / Math.max(image.naturalWidth, image.naturalHeight));
+            const canvas = document.createElement("canvas");
+            canvas.width = Math.max(1, Math.round(image.naturalWidth * scale));
+            canvas.height = Math.max(1, Math.round(image.naturalHeight * scale));
+            const context = canvas.getContext("2d");
+            if (!context) throw new Error("Image processing is unavailable in this browser.");
+            context.drawImage(image, 0, 0, canvas.width, canvas.height);
+            const dataUrl = canvas.toDataURL("image/webp", 0.82);
+            const stem = file.name
+              .replace(/\.[^.]+$/, "")
+              .toLowerCase()
+              .replace(/[^a-z0-9]+/g, "-")
+              .replace(/(^-|-$)/g, "") || "product-image";
+            const suffix = crypto.randomUUID().slice(0, 8);
+            return {
+              path: `/assets/products/${stem}-${suffix}.webp`,
+              dataUrl,
+            };
+          } finally {
+            URL.revokeObjectURL(objectUrl);
+          }
+        }),
+      );
+      const nextUploads = { ...uploads };
+      for (const upload of prepared) nextUploads[upload.path] = upload.dataUrl;
+      const storedSize = Object.values(nextUploads).reduce(
+        (total, dataUrl) => total + dataUrl.length,
+        0,
+      );
+      if (storedSize > 2_500_000) {
+        setNotice("Local image storage is full. Remove unused uploads or choose smaller images.");
+        return;
+      }
+      if (!writeLocal("draft:product-images", nextUploads)) {
+        setNotice("The browser could not save these images. Free local storage and try again.");
+        return;
+      }
+      const nextPaths = [...new Set([...currentPaths, ...prepared.map((image) => image.path)])];
+      updateDraft("image", nextPaths.join(", "));
+      setNotice(`${prepared.length} image(s) compressed and saved to this browser. Export the product bundle to publish them.`);
+    } catch (error) {
+      setNotice(error instanceof Error ? error.message : "Could not process the selected images.");
+    } finally {
+      event.target.value = "";
+    }
+  }
+
+  function exportProductBundle() {
+    const uploads = readLocal<Record<string, string>>("draft:product-images", {});
+    const referencedPaths = new Set(products.flatMap((product) => product.images.map((image) => image.src)));
+    const files: Record<string, Uint8Array> = {
+      "public/data/products.json": strToU8(JSON.stringify(products, null, 2)),
+      "README.txt": strToU8("Extract this archive into the repository root, review public/data/products.json and public/assets/products/, then commit through your normal GitHub review workflow."),
+    };
+    for (const [path, dataUrl] of Object.entries(uploads)) {
+      if (!referencedPaths.has(path)) continue;
+      const base64 = dataUrl.split(",")[1];
+      if (!base64) continue;
+      files[`public${path}`] = Uint8Array.from(atob(base64), (character) => character.charCodeAt(0));
+    }
+    const archive = zipSync(files);
+    const blob = new Blob([archive], { type: "application/zip" });
+    const url = URL.createObjectURL(blob);
+    const link = document.createElement("a");
+    link.href = url;
+    link.download = "kbc-product-upload.zip";
+    link.click();
+    URL.revokeObjectURL(url);
   }
 
   function saveProduct(event: FormEvent<HTMLFormElement>) {
@@ -258,7 +341,7 @@ export default function ShopAdmin({
       ),
     );
     setNotice(
-      "Product changes saved as a local draft. Export products.json and publish through an authorized GitHub commit or pull request.",
+      "Product changes saved as a local draft. Export the product bundle to include uploaded media, then publish through an authorized GitHub commit or pull request.",
     );
   }
 
@@ -369,6 +452,28 @@ export default function ShopAdmin({
   const recentProducts = [...products]
     .sort((a, b) => b.createdAt.localeCompare(a.createdAt))
     .slice(0, 3);
+  const popularProducts = Object.entries(
+    analytics.reduce<Record<string, number>>((counts, event) => {
+      if (event.type === "product_view" && event.productId) {
+        counts[event.productId] = (counts[event.productId] ?? 0) + 1;
+      }
+      return counts;
+    }, {}),
+  )
+    .map(([productId, views]) => ({
+      product: products.find((item) => item.id === productId),
+      views,
+    }))
+    .filter((entry) => entry.product)
+    .sort((a, b) => b.views - a.views)
+    .slice(0, 5);
+  const analyticsCounts = {
+    pageViews: analytics.filter((event) => event.type === "page_view").length,
+    productViews: analytics.filter((event) => event.type === "product_view").length,
+    searches: analytics.filter((event) => event.type === "search").length,
+    cartAdds: analytics.filter((event) => event.type === "add_to_cart").length,
+    wishlistAdds: analytics.filter((event) => event.type === "wishlist_add").length,
+  };
   const exports: Record<string, unknown> = {
     "products.json": products,
     "categories.json": categories,
@@ -377,7 +482,15 @@ export default function ShopAdmin({
     "collections.json": collections,
     "reviews.json": [],
     "store-settings.json": settings,
+    "analytics.json": analytics,
   };
+
+  function clearAnalytics() {
+    if (!window.confirm("Clear analytics stored in this browser?")) return;
+    writeLocal("shop:analytics", []);
+    setAnalytics([]);
+    setNotice("Browser-local analytics have been cleared.");
+  }
 
   return (
     <div
@@ -453,7 +566,8 @@ export default function ShopAdmin({
                   These counts describe the JSON currently loaded into this
                   browser. Stock and prices marked as examples are not live
                   inventory or offers. No customer accounts, verified orders,
-                  payment state, or sales analytics exist on this static site.
+                  payment state, or sales totals exist. Interaction analytics
+                  below are limited to this browser.
                 </p>
                 <div className="admin-actions">
                   {Object.keys(exports).map((filename) => (
@@ -466,6 +580,13 @@ export default function ShopAdmin({
                       {filename}
                     </button>
                   ))}
+                  <button
+                    className="button button--outline button--small"
+                    onClick={exportProductBundle}
+                  >
+                    <Download size={13} />
+                    Product upload bundle (.zip)
+                  </button>
                 </div>
                 {repositoryUrl && (
                   <div className="admin-links">
@@ -508,6 +629,42 @@ export default function ShopAdmin({
                   live submission count is available to this static dashboard.
                 </p>
               </div>
+              <section className="admin-message" aria-labelledby="analytics-title">
+                <div className="admin-section-heading">
+                  <div>
+                    <h3 id="analytics-title">Storefront analytics</h3>
+                    <p>All-time counts from this browser only</p>
+                  </div>
+                  <button
+                    className="button button--outline button--small"
+                    onClick={clearAnalytics}
+                    disabled={!analytics.length}
+                  >
+                    <Trash2 size={13} />
+                    Clear data
+                  </button>
+                </div>
+                <div className="admin-stat-grid admin-stat-grid--analytics">
+                  <article><strong>{analyticsCounts.pageViews}</strong><span>Page views</span></article>
+                  <article><strong>{analyticsCounts.productViews}</strong><span>Product views</span></article>
+                  <article><strong>{analyticsCounts.searches}</strong><span>Searches</span></article>
+                  <article><strong>{analyticsCounts.cartAdds}</strong><span>Cart additions</span></article>
+                  <article><strong>{analyticsCounts.wishlistAdds}</strong><span>Wishlist additions</span></article>
+                </div>
+                <h4 className="admin-analytics-heading">Most viewed products</h4>
+                {popularProducts.length ? (
+                  <ul className="admin-analytics-list">
+                    {popularProducts.map(({ product, views }) => (
+                      <li key={product!.id}>
+                        <strong>{product!.name}</strong>
+                        <span>{views} views</span>
+                      </li>
+                    ))}
+                  </ul>
+                ) : (
+                  <p>No product views recorded in this browser yet.</p>
+                )}
+              </section>
               <div className="admin-message admin-message--caution">
                 <h3>Not an authenticated admin console</h3>
                 <p>
@@ -690,9 +847,21 @@ export default function ShopAdmin({
                       onChange={handleImage}
                     />
                     <small>
-                      Prepares a repository path only; no file is uploaded.
+                      Images are resized and saved in this browser. Up to 15 MB per file.
                     </small>
                   </label>
+                </div>
+                <div className="admin-upload-preview" aria-label="Selected product image previews">
+                  {draft.image
+                    .split(",")
+                    .map((src) => src.trim())
+                    .filter(Boolean)
+                    .map((src) => (
+                      <figure key={src}>
+                        <img src={resolveLocalImage(src)} alt="" />
+                        <figcaption>{src.split("/").at(-1)}</figcaption>
+                      </figure>
+                    ))}
                 </div>
                 <div className="admin-toggle-row">
                   <label>

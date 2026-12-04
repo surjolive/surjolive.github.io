@@ -54,7 +54,7 @@ Run `npm run validate:content` before opening a pull request. It checks JSON sha
 - Cart, wishlist, recently viewed items, theme, account preferences, and newsletter preview entries live in this browser's `localStorage`; they are not accounts or cross-device data.
 - Checkout recalculates from the latest product JSON and downloads an order-request JSON to the shopper's device. It does not transmit an order, reserve inventory, verify payment, or confirm a purchase. The request contains personal contact and address fields, so do not place that file in a public GitHub Issue or repository.
 - Cash on delivery and bank transfer are preference-only UI options. Never pay until an authorized store process provides verified instructions.
-- The Store Dashboard edits browser-local drafts and exports JSON. Image selection only prepares a repository path; the selected file is not uploaded. No GitHub token or secret is present in frontend code.
+- The Store Dashboard edits browser-local drafts, compresses selected product images into browser storage, and exports a ZIP containing `public/data/products.json` and referenced media under `public/assets/products/`. Extract and review that bundle before committing it; uploads are not sent to a server. No GitHub token or secret is present in frontend code.
 - Product and review suggestions use GitHub Issues when configured. Issues are public; do not include personal data. Reviews require maintainer approval before appearing in `reviews.json`.
 - Order tracking and order history require an order record from an authorized workflow; this static site cannot look up live tracking or confirmed orders.
 - The `Sample` catalog badge and site-wide preview notice remain until product records are verified and published.

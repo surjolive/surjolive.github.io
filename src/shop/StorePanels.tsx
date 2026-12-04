@@ -10,7 +10,7 @@ import {
   X,
 } from "lucide-react";
 import type { CartLine, Product, StoreSettings } from "../types";
-import { downloadJson } from "../utils/storage";
+import { downloadJson, resolveLocalImage } from "../utils/storage";
 import { cartTotals, productPrice } from "./utils";
 import { formatPrice } from "./ProductCard";
 
@@ -97,7 +97,7 @@ export function CartDrawer({
                   }}
                 >
                   <img
-                    src={product.images[0]?.src}
+                    src={resolveLocalImage(product.images[0]?.src ?? "")}
                     alt={product.images[0]?.alt ?? product.name}
                   />
                 </button>

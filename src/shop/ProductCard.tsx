@@ -1,5 +1,6 @@
 import { Heart, Plus, Search, Star } from "lucide-react";
 import type { Product, Review, StoreSettings } from "../types";
+import { resolveLocalImage } from "../utils/storage";
 
 type ProductCardProps = {
   product: Product;
@@ -58,7 +59,7 @@ export default function ProductCard({
           aria-label={`View ${product.name}`}
         >
           <img
-            src={product.images[0]?.src}
+            src={resolveLocalImage(product.images[0]?.src ?? "")}
             alt={product.images[0]?.alt ?? product.name}
             loading="lazy"
           />
