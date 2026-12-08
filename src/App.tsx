@@ -10,6 +10,11 @@ import { CreatorsPage, CreatorProfilePage, GamesPage } from './pages/CreatorsGam
 import { AboutPage, ContactPage, PrivacyPage, TermsPage, NotFoundPage } from './pages/StaticPages'
 import AdminPage from './pages/AdminPage'
 import AccountPage from './pages/AccountPage'
+import { BlogArticlePage, BlogIndexPage } from './pages/BlogPages'
+import AdminLayout from './pages/admin/AdminLayout'
+import AdminOverviewPage from './pages/admin/AdminOverviewPage'
+import AdminBlogsPage from './pages/admin/AdminBlogsPage'
+import AdminSettingsPage from './pages/admin/AdminSettingsPage'
 
 function ScrollToTop() {
   const { pathname } = useLocation()
@@ -39,11 +44,18 @@ export default function App() {
         <Route path="creators" element={<CreatorsPage />} />
         <Route path="creator/:id" element={<CreatorProfile />} />
         <Route path="community" element={<CommunityPage />} />
+        <Route path="blog" element={<BlogIndexPage />} />
+        <Route path="blog/:slug" element={<BlogArticlePage />} />
         <Route path="about" element={<AboutPage />} />
         <Route path="contact" element={<ContactPage />} />
         <Route path="watch/:id" element={<WatchPage />} />
         <Route path="watch" element={<Navigate to="/videos" replace />} />
-        <Route path="admin" element={<AdminPage />} />
+        <Route path="admin" element={<AdminLayout />}>
+          <Route index element={<AdminOverviewPage />} />
+          <Route path="videos" element={<AdminPage />} />
+          <Route path="blogs" element={<AdminBlogsPage />} />
+          <Route path="settings" element={<AdminSettingsPage />} />
+        </Route>
         <Route path="account" element={<AccountPage />} />
         <Route path="privacy" element={<PrivacyPage />} />
         <Route path="terms" element={<TermsPage />} />

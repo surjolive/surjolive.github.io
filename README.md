@@ -44,19 +44,24 @@ The public catalog is repository-based:
 - `public/data/creators.json`
 - `public/data/games.json`
 - `public/data/categories.json`
+- `public/data/blogs.json`
 
 Run `npm run validate` before committing catalog changes. Catalog entries marked `available: false` do not claim a verified embed or live status.
 
 ## YouTube synchronization
 
-The optional sync workflow uses repository secret `YOUTUBE_API_KEY` only in GitHub Actions and `scripts/sync-youtube.js`. The key is never placed in frontend source, JSON, or `dist/`.
+The sync workflow uses repository secret `YOUTUBE_API_KEY` only in GitHub Actions and `scripts/sync-youtube.js`. The key is never placed in frontend source, JSON, or `dist/`. The workflow checks the official uploads playlist daily, adds public videos, marks hashtag-identified Shorts, validates the catalog, and deploys the updated Pages artifact after a successful sync. If the secret is missing, it reports a warning and skips without failing.
 
 1. In GitHub: Settings > Secrets and variables > Actions.
 2. Create `YOUTUBE_API_KEY` using a restricted YouTube Data API v3 key.
 3. Restrict the key to YouTube Data API v3 and, where practical, GitHub Actions runner network expectations.
-4. Run the `Sync YouTube Catalog` workflow manually or wait for its scheduled run.
+4. Run the `Sync YouTube Catalog` workflow manually or wait for its daily scheduled run.
 
-The workflow only updates `public/data/videos.json`, runs validation, and creates a trusted `GITHUB_TOKEN` commit. No API key is printed or exposed to the browser.
+The workflow updates `public/data/videos.json`, runs validation, and creates a trusted `GITHUB_TOKEN` commit. No API key is printed or exposed to the browser. The repository currently needs the `YOUTUBE_API_KEY` Actions secret before this automation can run.
+
+## Blog and Creator Studio
+
+Blog content lives in `public/data/blogs.json`. Each production build creates an index page and a static HTML page for every article with canonical URLs, Open Graph/Twitter metadata, BlogPosting structured data, and sitemap entries. Creator Studio drafts are stored only in the current browser and must be reviewed and committed to the repository. Do not put an admin password in frontend code; GitHub Pages cannot protect client-side routes.
 
 ## GitHub Pages setup
 

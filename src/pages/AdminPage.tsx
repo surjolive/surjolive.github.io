@@ -43,13 +43,14 @@ export default function AdminPage() {
   const generateEntry = (event: React.FormEvent) => {
     event.preventDefault()
     const parsed = parsePublicUrl(mediaUrl)
+    const isShort = mediaType === 'Short'
     const entry = {
       id: parsed.id,
       title: mediaTitle.trim() || 'Untitled public catalog entry',
       description: `${mediaType} submitted for repository catalog review.`,
       thumbnail: '/logo.png',
-      category: 'Gaming',
-      tags: [parsed.provider, mediaType, 'Gaming'],
+      category: isShort ? 'Highlights' : 'Gaming',
+      tags: [parsed.provider, mediaType, 'Gaming', ...(isShort ? ['Shorts'] : [])],
       provider: parsed.provider,
       embedUrl: parsed.embedUrl,
       externalUrl: mediaUrl.trim(),
@@ -57,7 +58,7 @@ export default function AdminPage() {
       publishedAt: new Date().toISOString().slice(0, 10),
       creator: 'SURJO LIVE',
       duration: '',
-      type: mediaType.toLowerCase(),
+      type: isShort ? 'short' : mediaType.toLowerCase(),
     }
     const json = JSON.stringify([entry], null, 2)
     setDraft(json)

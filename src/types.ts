@@ -15,6 +15,17 @@ export interface CatalogItem {
   duration?: string
   creator?: string
   game?: string
+  type?: 'video' | 'short' | 'live'
+}
+
+export interface BlogPost {
+  slug: string
+  title: string
+  description: string
+  publishedAt: string
+  author: string
+  category: string
+  sections: { heading: string; body: string }[]
 }
 
 export interface Creator {

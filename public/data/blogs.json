@@ -1,0 +1,68 @@
+[
+  {
+    "slug": "where-to-watch-surjo-live",
+    "title": "Where to Watch SURJO LIVE",
+    "description": "Find official SURJO LIVE videos, live streams, Shorts, and community links in one place.",
+    "publishedAt": "2026-12-08",
+    "author": "SURJO LIVE",
+    "category": "Community",
+    "sections": [
+      {
+        "heading": "Official video channels",
+        "body": "The SURJO LIVE video catalog brings public uploads together with direct links to their original platforms. Visit the Videos page for the current catalog, or open the official YouTube channel for its complete library."
+      },
+      {
+        "heading": "Short-form clips",
+        "body": "Shorts are listed separately from standard videos when the upload is identified as a Short. New catalog entries are checked against the official channel so unavailable or unverified links are not presented as playable."
+      },
+      {
+        "heading": "Stay connected",
+        "body": "Use the site footer to reach official social and community destinations. For questions or collaboration inquiries, use the Contact page."
+      }
+    ]
+  },
+  {
+    "slug": "gaming-and-building-in-public",
+    "title": "Gaming and Building in Public",
+    "description": "SURJO LIVE brings gaming content and open-source development together, from streams to Rust projects.",
+    "publishedAt": "2026-12-08",
+    "author": "SURJO LIVE",
+    "category": "Projects",
+    "sections": [
+      {
+        "heading": "A creator who builds, too",
+        "body": "Alongside gaming and creator content, SURJO LIVE works on open-source developer projects. The goal is to share both the finished work and the process behind it."
+      },
+      {
+        "heading": "LIZARD in Rust",
+        "body": "LIZARD is a native programming language project written in Rust. Follow its public repository for source code, documentation, and project updates."
+      },
+      {
+        "heading": "Follow the work",
+        "body": "The Projects section links to public repositories, while the video catalog and official channel carry gaming and creator updates."
+      }
+    ]
+  },
+  {
+    "slug": "how-the-video-catalog-stays-current",
+    "title": "How the Video Catalog Stays Current",
+    "description": "A short look at how official YouTube uploads are checked and added to the SURJO LIVE catalog.",
+    "publishedAt": "2026-12-08",
+    "author": "SURJO LIVE",
+    "category": "Behind the scenes",
+    "sections": [
+      {
+        "heading": "Official uploads only",
+        "body": "The catalog sync reads public uploads from the official SURJO LIVE channel. It uses video titles, descriptions, dates, thumbnails, and verified video identifiers from YouTube."
+      },
+      {
+        "heading": "A daily refresh",
+        "body": "A scheduled GitHub Actions workflow checks for new uploads each day. The workflow validates the catalog and updates the site repository when new public entries are found."
+      },
+      {
+        "heading": "Shorts and playback",
+        "body": "Uploads identified with YouTube Shorts metadata are marked as Shorts and linked to their original Shorts URLs. Availability still depends on YouTube embed and playback policies."
+      }
+    ]
+  }
+]
