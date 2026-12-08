@@ -13,7 +13,7 @@ export function ContactPage() { return <TextPage title="Contact"><p>For collabor
   <a href="https://www.instagram.com/surjoislive_" target="_blank" rel="noreferrer"><Camera/><span><strong>Instagram</strong><small>@surjoislive_</small></span><ArrowRight/></a>
   <a href="https://www.tiktok.com/@surjoislive" target="_blank" rel="noreferrer"><Music2/><span><strong>TikTok</strong><small>@surjoislive</small></span><ArrowRight/></a>
   <a href="https://www.facebook.com/surjoislive" target="_blank" rel="noreferrer"><MessageCircle/><span><strong>Facebook</strong><small>SURJO LIVE</small></span><ArrowRight/></a>
-  <a href="https://discord.gg/Et777hb6aU" target="_blank" rel="noreferrer"><Send/><span><strong>Discord</strong><small>Join the community</small></span><ArrowRight/></a>
+  <a href="https://discord.gg/XYfw2wvD6P" target="_blank" rel="noreferrer"><Send/><span><strong>Discord</strong><small>Join the community</small></span><ArrowRight/></a>
   <a href="https://t.me/surjoislive" target="_blank" rel="noreferrer"><Send/><span><strong>Telegram</strong><small>@surjoislive</small></span><ArrowRight/></a>
   <a href="https://github.com/surjolive" target="_blank" rel="noreferrer"><Code2/><span><strong>GitHub</strong><small>Open-source projects</small></span><ArrowRight/></a>
 </div><h2>Business inquiries</h2><p>Include your name, organization, the reason for reaching out, and any relevant links. Please do not send passwords, account recovery codes, or private credentials.</p></TextPage> }

@@ -40,7 +40,7 @@ export const socialLinks = {
   instagram: 'https://www.instagram.com/surjoislive_',
   tiktok: 'https://www.tiktok.com/@surjoislive',
   facebook: 'https://www.facebook.com/surjoislive',
-  discord: 'https://discord.gg/Et777hb6aU',
+  discord: 'https://discord.gg/XYfw2wvD6P',
   telegram: 'https://t.me/surjoislive',
   github: 'https://github.com/surjolive'
 }
