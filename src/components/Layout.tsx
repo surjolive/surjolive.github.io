@@ -1,7 +1,7 @@
 import { useState } from 'react'
 import { NavLink, Outlet, useNavigate } from 'react-router-dom'
 import { Menu, Search, X, CirclePlay, Camera, MessageCircle, Gamepad2, Compass, Radio, Clock3 } from 'lucide-react'
-import { motion } from 'framer-motion'
+
 
 const primary = [
   ['Home', '/'], ['Live', '/live'], ['Videos', '/videos'], ['Shorts', '/shorts'], ['Trending', '/trending'], ['Explore', '/explore']
@@ -50,9 +50,9 @@ export default function Layout() {
         </form>
         <NavLink className="top-watch" to="/videos"><Clock3 size={17}/> Watch</NavLink>
       </header>
-      <motion.div initial={{opacity: 0}} animate={{opacity: 1}} transition={{duration: .35}}>
+      <div>
         <Outlet />
-      </motion.div>
+      </div>
     </main>
   </div>
 }
