@@ -21,7 +21,7 @@ export function filterItems(items: CatalogItem[], query = '', category = 'All', 
     (category === 'All' || item.category === category) &&
     (!normalized || [item.title, item.description, item.category, ...(item.tags || [])].join(' ').toLowerCase().includes(normalized))
   )
-  if (sort === 'Newest') result = [...result].sort((a, b) => b.publishedAt.localeCompare(a.publishedAt))
+  if (sort === 'Newest') result = [...result].sort((a, b) => (b.publishedAt || '').localeCompare(a.publishedAt || ''))
   if (sort === 'Title') result = [...result].sort((a, b) => a.title.localeCompare(b.title))
   if (sort === 'Available') result = [...result].sort((a, b) => Number(b.available) - Number(a.available))
   return result

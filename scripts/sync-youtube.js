@@ -46,12 +46,15 @@ for (let offset = 0; offset < videoIds.length; offset += 50) {
 }
 
 const videosById = new Map(publicVideos.map((video) => [video.id, video]))
+const target = path.join(process.cwd(), 'public', 'data', 'videos.json')
+const existing = JSON.parse(fs.readFileSync(target, 'utf8'))
+const curatedShortIds = new Set(existing.filter((item) => item.type === 'short').map((item) => item.id))
 const synced = videoIds.map((videoId) => {
   const video = videosById.get(videoId)
   if (!video) return null
   const { snippet } = video
   const tags = snippet.tags || []
-  const isShort = tags.some((tag) => /^#?shorts$/i.test(tag)) || /(?:^|\s)#shorts\b/i.test(`${snippet.title || ''} ${snippet.description || ''}`)
+  const isShort = curatedShortIds.has(videoId) || tags.some((tag) => /^#?shorts$/i.test(tag)) || /(?:^|\s)#shorts\b/i.test(`${snippet.title || ''} ${snippet.description || ''}`)
   return {
     id: videoId,
     title: snippet.title,
@@ -69,8 +72,6 @@ const synced = videoIds.map((videoId) => {
   }
 }).filter(Boolean)
 
-const target = path.join(process.cwd(), 'public', 'data', 'videos.json')
-const existing = JSON.parse(fs.readFileSync(target, 'utf8'))
 const placeholderIds = new Set(['surjo-live-channel', 'channel-trailer', 'facebook-page'])
 const preserved = existing.filter((item) => !placeholderIds.has(item.id) && !synced.some((entry) => entry.id === item.id))
 fs.writeFileSync(target, `${JSON.stringify([...synced, ...preserved], null, 2)}\n`)

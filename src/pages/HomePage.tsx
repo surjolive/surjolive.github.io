@@ -1,6 +1,9 @@
 import { Link } from 'react-router-dom'
 import { ArrowRight, Play, Radio, Users, Trophy, Zap, Flame, Gamepad2, Sparkles, Bell } from 'lucide-react'
 import Seo from '../components/Seo'
+import useCatalog from '../hooks/useCatalog'
+import type { CatalogItem } from '../types'
+import VideoCard from '../components/VideoCard'
 
 const games = [
   { name: 'Free Fire', style: 'fire' },
@@ -10,6 +13,12 @@ const games = [
 ]
 
 export default function HomePage() {
+  const { data: videos } = useCatalog<CatalogItem[]>('videos')
+  const featuredVideos = [
+    ...(videos || []).filter((item) => item.type === 'video').slice(0, 2),
+    ...(videos || []).filter((item) => item.type === 'short').slice(0, 1),
+  ]
+
   return <>
     <Seo title="Gaming, streams and creator content" description="SURJO LIVE gaming, live streams, videos, esports, creators, and community from Bangladesh." />
     <section className="hero-panel">
@@ -28,6 +37,11 @@ export default function HomePage() {
 
     <section className="ticker" aria-label="Platform highlights">
       <div><span>FREE FIRE</span><b>•</b><span>GTA V</span><b>•</b><span>MINECRAFT</span><b>•</b><span>PUBG</span><b>•</b><span>ESPORTS</span><b>•</b><span>COMMUNITY</span></div>
+    </section>
+
+    <section className="page home-media-section">
+      <div className="section-heading"><div><span className="eyebrow">From the channel</span><h2>Recent uploads</h2></div><Link to="/videos">All videos <ArrowRight /></Link></div>
+      {featuredVideos.length > 0 ? <div className="home-video-grid">{featuredVideos.map((item) => <VideoCard item={item} key={item.id} />)}</div> : <a className="home-channel-link" href="https://www.youtube.com/@issurjolive/videos" target="_blank" rel="noreferrer">Browse the official YouTube channel <ArrowRight /></a>}
     </section>
 
     <section className="page home-section">

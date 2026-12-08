@@ -11,7 +11,7 @@ export interface CatalogItem {
   embedUrl: string
   externalUrl: string
   available: boolean
-  publishedAt: string
+  publishedAt?: string
   duration?: string
   creator?: string
   game?: string
