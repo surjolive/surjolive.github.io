@@ -1,0 +1,4 @@
+[
+ {"id":"youtube-live","title":"SURJO LIVE YouTube","description":"Official YouTube channel. Live status is not assumed or inferred.","thumbnail":"/logo.png","category":"Live","tags":["YouTube","Live"],"provider":"youtube","embedUrl":"","externalUrl":"https://www.youtube.com/@issurjolive/live","available":false,"publishedAt":"2026-01-01","creator":"SURJO LIVE"},
+ {"id":"twitch-channel","title":"SURJO LIVE Twitch","description":"Official public Twitch channel metadata. Embed activated only when channel and parent domain are verified.","thumbnail":"/logo.png","category":"Live","tags":["Twitch","Live"],"provider":"twitch","embedUrl":"https://player.twitch.tv/?channel=surjoislive","externalUrl":"https://www.twitch.tv/surjoislive","available":false,"publishedAt":"2026-01-01","creator":"SURJO LIVE"}
+]
