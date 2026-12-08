@@ -9,7 +9,8 @@
     "lint": "eslint .",
     "preview": "vite preview",
     "validate": "node scripts/validate-catalog.js",
-    "sync:youtube": "node scripts/sync-youtube.js"
+    "sync:youtube": "node scripts/sync-youtube.js",
+    "generate:daily-blog": "node scripts/generate-daily-blog.js"
   },
   "dependencies": {
     "framer-motion": "^15.0.2",
