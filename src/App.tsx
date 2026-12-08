@@ -9,6 +9,7 @@ import CommunityPage from './pages/CommunityPage'
 import { CreatorsPage, CreatorProfilePage, GamesPage } from './pages/CreatorsGamesPage'
 import { AboutPage, ContactPage, PrivacyPage, TermsPage, NotFoundPage } from './pages/StaticPages'
 import AdminPage from './pages/AdminPage'
+import AccountPage from './pages/AccountPage'
 
 function ScrollToTop() {
   const { pathname } = useLocation()
@@ -41,6 +42,7 @@ export default function App() {
         <Route path="watch/:id" element={<WatchPage />} />
         <Route path="watch" element={<Navigate to="/videos" replace />} />
         <Route path="admin" element={<AdminPage />} />
+        <Route path="account" element={<AccountPage />} />
         <Route path="privacy" element={<PrivacyPage />} />
         <Route path="terms" element={<TermsPage />} />
         <Route path="*" element={<NotFoundPage />} />

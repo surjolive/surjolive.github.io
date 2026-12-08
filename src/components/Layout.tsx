@@ -1,6 +1,6 @@
 import { useState } from 'react'
 import { NavLink, Outlet, useNavigate } from 'react-router-dom'
-import { Menu, Search, X, CirclePlay, Camera, MessageCircle, Gamepad2, Compass, Radio, Clock3 } from 'lucide-react'
+import { Menu, Search, X, CirclePlay, Camera, MessageCircle, Gamepad2, Compass, Radio, Clock3, UserRound } from 'lucide-react'
 
 
 const primary = [
@@ -49,6 +49,7 @@ export default function Layout() {
           <datalist id="search-suggestions"><option value="Gaming"/><option value="Live streams"/><option value="SURJO LIVE"/></datalist>
         </form>
         <NavLink className="top-watch" to="/videos"><Clock3 size={17}/> Watch</NavLink>
+        <NavLink className="account-button" to="/account" aria-label="Community account"><UserRound /></NavLink>
       </header>
       <div>
         <Outlet />
